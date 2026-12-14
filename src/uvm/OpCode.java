@@ -31,4 +31,13 @@ public enum OpCode {
     public int getByteSize() {
         return byteSize;
     }
+
+    public static OpCode fromCode(int code) {
+        for (OpCode opCode : values()) {
+            if (opCode.code == code) {
+                return opCode;
+            }
+        }
+        throw new IllegalArgumentException("Unknown opcode: " + code);
+    }
 }
