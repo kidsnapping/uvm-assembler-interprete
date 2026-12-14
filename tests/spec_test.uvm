@@ -1,0 +1,4 @@
+r1 = 885
+r7 = mem[r5 + 40]
+mem[r1] = r2
+mem[r1] = sqrt(r2)
