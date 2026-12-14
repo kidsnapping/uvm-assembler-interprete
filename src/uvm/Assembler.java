@@ -34,8 +34,8 @@ public final class Assembler {
             Path inputPath = Paths.get(args[ARG_INPUT]);
             Path outputPath = Paths.get(args[ARG_OUTPUT]);
             boolean testMode = parseTestMode(args);
-            List<Instruction> program = assembleToIr(inputPath);
-            handleStageOneOutput(program, outputPath, testMode);
+            byte[] binary = assembleToFile(inputPath, outputPath, testMode);
+            System.out.println("Output size: " + binary.length + " bytes");
         } catch (IOException | IllegalArgumentException ex) {
             System.err.println("Error: " + ex.getMessage());
             System.exit(EXIT_ERROR);
@@ -49,19 +49,36 @@ public final class Assembler {
         return parser.parseLines(lines);
     }
 
-    private static void handleStageOneOutput(
-            List<Instruction> program,
+    public static byte[] assembleToFile(
+            Path inputPath,
             Path outputPath,
-            boolean testMode) {
+            boolean testMode) throws IOException {
+        List<Instruction> program = assembleToIr(inputPath);
+        Encoder encoder = new Encoder();
+        byte[] binary = encoder.encodeProgram(program);
+        writeBytes(outputPath, binary);
         if (testMode) {
-            for (Instruction instruction : program) {
-                System.out.println(instruction.formatFields());
-            }
-            return;
+            printTestBytes(program, encoder);
         }
-        System.out.println(
-                "Parsed " + program.size() + " instructions for " + outputPath
-        );
+        return binary;
+    }
+
+    private static void writeBytes(Path outputPath, byte[] binary)
+            throws IOException {
+        Path parent = outputPath.getParent();
+        if (parent != null) {
+            Files.createDirectories(parent);
+        }
+        Files.write(outputPath, binary);
+    }
+
+    private static void printTestBytes(
+            List<Instruction> program,
+            Encoder encoder) {
+        for (Instruction instruction : program) {
+            byte[] encoded = encoder.encodeInstruction(instruction);
+            System.out.println(encoder.formatBytes(encoded));
+        }
     }
 
     private static boolean parseTestMode(String[] args) {
