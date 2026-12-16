@@ -9,6 +9,7 @@ public final class VirtualMachine {
     private final int[] dataMemory;
     private final int[] registers;
     private final Decoder decoder;
+    private final Alu alu;
 
     public VirtualMachine(byte[] codeMemory) {
         this(codeMemory, DEFAULT_DATA_MEMORY_SIZE);
@@ -24,6 +25,7 @@ public final class VirtualMachine {
         this.dataMemory = new int[dataMemorySize];
         this.registers = new int[REGISTER_COUNT];
         this.decoder = new Decoder();
+        this.alu = new Alu();
     }
 
     public void run() {
@@ -63,9 +65,8 @@ public final class VirtualMachine {
                 executeWriteMem(instruction);
                 break;
             case SQRT:
-                throw new UnsupportedOperationException(
-                        "SQRT is not implemented yet"
-                );
+                executeSqrt(instruction);
+                break;
             default:
                 throw new IllegalArgumentException(
                         "Unsupported opcode: " + instruction.getOpCode()
@@ -93,6 +94,14 @@ public final class VirtualMachine {
         int address = registers[regC];
         checkDataAddress(address);
         dataMemory[address] = registers[regB];
+    }
+
+    private void executeSqrt(Instruction instruction) {
+        int regB = (int) instruction.getFieldB();
+        int regC = (int) instruction.getFieldC();
+        int address = registers[regB];
+        checkDataAddress(address);
+        dataMemory[address] = alu.sqrt(registers[regC]);
     }
 
     private void checkDataAddress(int address) {
